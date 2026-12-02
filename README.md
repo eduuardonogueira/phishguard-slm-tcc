@@ -111,9 +111,11 @@ Com os dados publicados, `exp stats`, `exp leaderboard` e `tcc_extras.py` reprod
    uv run phishguard serve
    ```
 
-   Por padrão, o servidor carrega o adaptador LoRA do Qwen2.5-0.5B-Instruct versionado em `outputs/adapter/`, que é a versão integrada à extensão no TCC, com limiar 0,5. O modelo base é baixado do Hugging Face na primeira execução. Para servir um run treinado na matriz, com os atributos e o limiar da validação desse run, use `uv run phishguard serve --run qwen05b__br__todas`.
+   Por padrão, o servidor carrega o adaptador LoRA do Qwen2.5-0.5B-Instruct versionado em `outputs/adapter/`, que é a versão integrada à extensão no TCC, com limiar 0,5. O modelo base é baixado do Hugging Face na primeira execução. Para servir um run treinado na matriz, com os atributos e o limiar da validação desse run, use `uv run phishguard serve --run gemma1b__br__corr` (o de maior F1 no teste BR, limiar 0,45). Não é preciso treinar: os adaptadores dos 12 runs SLM (datasets BR e paper) estão em https://huggingface.co/eduuardonogueira/phishguard-slm e são baixados para `outputs/runs/<run>/adapter/` na primeira execução. Os runs do Gemma exigem o `HF_TOKEN` com a licença aceita (ver acima), e os runs `corr` e `todas` usam o `page_rank`, que depende da `OPENPAGERANK_API_KEY`.
 
-2. No Chrome, abra `chrome://extensions`, ative o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta `url-collector-extension/`.
+2. No Chrome (ou em outro navegador baseado no Chromium, como Edge e Brave), abra `chrome://extensions`, ative o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta `url-collector-extension/`. Depois de alterar os arquivos da extensão, clique em ↻ no cartão dela para recarregar.
+
+   **macOS:** o Receptor AirPlay ocupa a porta 5000, que é a porta para a qual a extensão envia as URLs. Desligue-o em Ajustes do Sistema → Geral → AirDrop e Handoff → Receptor AirPlay. Para confirmar, `lsof -nP -iTCP:5000 -sTCP:LISTEN` não deve listar nada.
 
 3. Navegue normalmente. A cada página, a extensão envia a URL e os atributos lidos da página (`html_input`, `iframe` e `redirect`) para `http://127.0.0.1:5000/receive_url`. O servidor calcula os atributos de rede: idade do domínio por WHOIS, validade do certificado TLS e, se houver `OPENPAGERANK_API_KEY`, o PageRank. Em seguida, responde com o veredito exibido no aviso da página. O painel com latência e uso de memória fica em http://127.0.0.1:5000/dashboard.
 
@@ -142,3 +144,4 @@ Trabalho-base:
 - **PhishBR-URL:** CC BY-SA 4.0.
 - **CSV do trabalho-base:** não é redistribuído aqui; é baixado do repositório original.
 - **Adaptador em `outputs/adapter/`:** derivado do Qwen2.5-0.5B-Instruct (Apache 2.0).
+- **Adaptadores no Hugging Face:** os do Qwen2.5 seguem a Apache 2.0; os do Gemma 3 são derivados do Gemma e seguem os [Gemma Terms of Use](https://ai.google.dev/gemma/terms).

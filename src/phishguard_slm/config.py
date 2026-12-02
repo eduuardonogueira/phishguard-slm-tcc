@@ -34,6 +34,11 @@ ADAPTER_DIR = OUTPUTS / "adapter"
 SPLITS_DIR = OUTPUTS / "splits"
 REPORTS_DIR = OUTPUTS / "reports"
 
+# Repositorio no Hugging Face Hub com os adaptadores LoRA dos runs da matriz
+# (<run>/adapter/). O servidor e o predict baixam dali quando o run nao tem o
+# adaptador local, para replicar sem treinar.
+HF_ADAPTERS_REPO = os.environ.get("PHISHGUARD_HF_REPO", "eduuardonogueira/phishguard-slm")
+
 # ---------------------------------------------------------------------------
 # Rotulos e colunas
 # ---------------------------------------------------------------------------

@@ -55,6 +55,23 @@ def dados(
                       "após o mascaramento foram descartadas (ver README).")
 
 
+def _baixar_adaptador(run: str, runs_dir: Path) -> None:
+    """Baixa <run>/adapter/ do repositório de adaptadores no Hugging Face Hub."""
+    from huggingface_hub import snapshot_download
+
+    from .config import HF_ADAPTERS_REPO
+
+    console.print(f"[cyan]baixando o adaptador de {run} de hf.co/{HF_ADAPTERS_REPO}...[/cyan]")
+    try:
+        snapshot_download(HF_ADAPTERS_REPO, allow_patterns=[f"{run}/adapter/*"], local_dir=runs_dir)
+    except Exception as e:  # rede, repositório inexistente, etc.
+        raise typer.BadParameter(f"não foi possível baixar o adaptador de {run}: {e}") from e
+    if not (runs_dir / run / "adapter" / "adapter_model.safetensors").exists():
+        raise typer.BadParameter(
+            f"{run} não está em hf.co/{HF_ADAPTERS_REPO}: treine o run antes (phishguard exp train)"
+        )
+
+
 def _modelo_do_run(run: str) -> tuple[str, Path, list[str], float]:
     """model_id, pasta do adaptador, atributos e limiar da validação de um run SLM."""
     from .experiments import RUNS_DIR
@@ -67,7 +84,7 @@ def _modelo_do_run(run: str) -> tuple[str, Path, list[str], float]:
     if man["modelo"] == "xgb":
         raise typer.BadParameter("o servidor e o predict usam SLMs; escolha um run qwen05b ou gemma1b")
     if not (rd / "adapter").exists():
-        raise typer.BadParameter(f"{rd / 'adapter'} não existe: treine o run antes (phishguard exp train)")
+        _baixar_adaptador(run, RUNS_DIR)
     ev = rd / "evals" / f"{man['dataset']}.json"
     thr = json.loads(ev.read_text())["limiar_validacao"] if ev.exists() else 0.5
     return man["model_id"], rd / "adapter", man["feature_columns"], thr
