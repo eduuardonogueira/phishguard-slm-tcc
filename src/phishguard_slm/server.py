@@ -91,8 +91,8 @@ def create_app(
     feature_columns=FEATURE_COLUMNS,
 ) -> Flask:
     """``adapter_dir``/``feature_columns`` permitem servir um run da matriz
-    (outputs/runs/<run>/adapter); o padrao e o adaptador de outputs/adapter com
-    os 13 atributos, que e o integrado a extensao no TCC."""
+    (outputs/runs/<run>/adapter), como ``qwen05b__br__url`` (integrado no TCC,
+    sem consultas externas); sem ``--run``, o padrao legado e outputs/adapter."""
     cfg = cfg or Config()
     app = Flask(__name__)
     CORS(app)
@@ -123,8 +123,9 @@ def create_app(
         if scheme in _SKIP_SCHEMES:
             return jsonify({"message": SAFE_MESSAGE, "type": 0})
 
-        # Modo unico: sempre reune URL (offline) + rede (WHOIS/TLS) + DOM do cliente.
-        feats = extract_features(url)
+        # So calcula os atributos do run servido: um run so de URL (feature_columns
+        # vazio) nao dispara WHOIS/TLS/PageRank, e o domínio nao sai da maquina.
+        feats = extract_features(url, columns=clf.feature_columns)
         feats.update(
             {
                 k: v

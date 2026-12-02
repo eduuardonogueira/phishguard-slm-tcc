@@ -1,6 +1,6 @@
 # PhishGuard SLM
 
-Código para reproduzir o Trabalho de Conclusão de Curso (TCC) *Detecção de phishing localizado (PT-BR) com um small language model executado localmente*, de Eduardo Nogueira, na Universidade Federal Rural da Amazônia (UFRA, 2026). O trabalho avalia modelos de linguagem pequenos (SLMs), executados no próprio computador do usuário, na detecção de URLs de *phishing* dirigidas ao público brasileiro.
+Código para reproduzir o Trabalho de Conclusão de Curso (TCC) *Detecção de Phishing Localizado (PT-BR) com Small Language Models Executados Localmente*, de Eduardo Nogueira, na Universidade Federal Rural da Amazônia (UFRA, 2026). O trabalho avalia modelos de linguagem pequenos (SLMs), executados no próprio computador do usuário, na detecção de URLs de *phishing* dirigidas ao público brasileiro.
 
 O trabalho compara dois modelos de linguagem pequenos (SLMs) ajustados com LoRA, Qwen2.5-0.5B-Instruct e Gemma 3 1B, com o XGBoost do trabalho-base, o Phishing Guardian (Guarizi; Mascarenhas; Moraes, 2025). A comparação usa dois conjuntos de dados, o do trabalho-base e o PhishBR-URL, montado no TCC com *phishing* dirigido ao público brasileiro. O repositório também traz o servidor local e a extensão de navegador que usam o modelo durante a navegação.
 
@@ -108,26 +108,26 @@ Com os dados publicados, `exp stats`, `exp leaderboard` e `tcc_extras.py` reprod
 1. Suba o servidor:
 
    ```bash
-   uv run phishguard serve
+   uv run phishguard serve --run qwen05b__br__url
    ```
 
-   Por padrão, o servidor carrega o adaptador LoRA do Qwen2.5-0.5B-Instruct versionado em `outputs/adapter/`, que é a versão integrada à extensão no TCC, com limiar 0,5. O modelo base é baixado do Hugging Face na primeira execução. Para servir um run treinado na matriz, com os atributos e o limiar da validação desse run, use `uv run phishguard serve --run gemma1b__br__corr` (o de maior F1 no teste BR, limiar 0,45). Não é preciso treinar: os adaptadores dos 12 runs SLM (datasets BR e paper) estão em https://huggingface.co/eduuardonogueira/phishguard-slm e são baixados para `outputs/runs/<run>/adapter/` na primeira execução. Os runs do Gemma exigem o `HF_TOKEN` com a licença aceita (ver acima), e os runs `corr` e `todas` usam o `page_rank`, que depende da `OPENPAGERANK_API_KEY`.
+   O comando acima carrega a configuração integrada à extensão no TCC (`qwen05b__br__url`, limiar 0,40 definido na validação), que utiliza apenas a URL e **não realiza nenhuma consulta externa** (nem WHOIS, nem TLS, nem Open PageRank). Os adaptadores dos 12 runs SLM (datasets BR e paper) estão em https://huggingface.co/eduuardonogueira/phishguard-slm e são baixados automaticamente para `outputs/runs/<run>/adapter/` na primeira execução. Sem `--run`, `uv run phishguard serve` carrega o adaptador legado em `outputs/adapter/` (13 atributos, limiar 0,5). Os runs do Gemma exigem `HF_TOKEN` com a licença aceita (ver acima), e apenas os runs que utilizam `page_rank` (`corr` e `todas`) dependem da `OPENPAGERANK_API_KEY`.
 
 2. No Chrome (ou em outro navegador baseado no Chromium, como Edge e Brave), abra `chrome://extensions`, ative o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta `url-collector-extension/`. Depois de alterar os arquivos da extensão, clique em ↻ no cartão dela para recarregar.
 
    **macOS:** o Receptor AirPlay ocupa a porta 5000, que é a porta para a qual a extensão envia as URLs. Desligue-o em Ajustes do Sistema → Geral → AirDrop e Handoff → Receptor AirPlay. Para confirmar, `lsof -nP -iTCP:5000 -sTCP:LISTEN` não deve listar nada.
 
-3. Navegue normalmente. A cada página, a extensão envia a URL e os atributos lidos da página (`html_input`, `iframe` e `redirect`) para `http://127.0.0.1:5000/receive_url`. O servidor calcula os atributos de rede: idade do domínio por WHOIS, validade do certificado TLS e, se houver `OPENPAGERANK_API_KEY`, o PageRank. Em seguida, responde com o veredito exibido no aviso da página. O painel com latência e uso de memória fica em http://127.0.0.1:5000/dashboard.
+3. Navegue normalmente. A cada página, a extensão envia a URL e os atributos lidos localmente do DOM (`html_input`, `iframe` e `redirect`) para `http://127.0.0.1:5000/receive_url`. O servidor extrai apenas os atributos exigidos pelo run carregado: no modo `url` (`qwen05b__br__url`), nenhuma consulta de rede é disparada e os atributos de página são ignorados; nos modos `corr` e `todas`, são consultados apenas os atributos de rede usados por aquele run (WHOIS, TLS e/ou Open PageRank). Em seguida, responde com o veredito exibido no aviso da página. O painel com latência e uso de memória fica em http://127.0.0.1:5000/dashboard.
 
 Para classificar uma URL no terminal: `uv run phishguard predict "https://exemplo.com.br/login"`.
 
-**Privacidade.** O modelo roda no próprio computador. Mesmo assim, as consultas WHOIS e TLS saem para a rede, e o domínio visitado é enviado à Open PageRank quando a chave está configurada.
+**Privacidade.** O modelo roda no próprio computador. No modo `url` (como `--run qwen05b__br__url`), nenhuma consulta externa é realizada e o histórico de navegação não sai da máquina. Nos runs que utilizam atributos de rede (`corr` e `todas`), apenas as consultas exigidas pelo modelo (WHOIS, TLS e/ou Open PageRank) saem para a rede.
 
 ## Como citar
 
 Trabalho de conclusão de curso:
 
-> NOGUEIRA, Eduardo. **Detecção de phishing localizado (PT-BR) com um small language model executado localmente**. 2026. Trabalho de Conclusão de Curso – Universidade Federal Rural da Amazônia, 2026.
+> NOGUEIRA, Eduardo. **Detecção de Phishing Localizado (PT-BR) com Small Language Models Executados Localmente**. 2026. Trabalho de Conclusão de Curso – Universidade Federal Rural da Amazônia, 2026.
 
 Conjunto de dados:
 

@@ -119,7 +119,7 @@ def predict(
 
 @app.command()
 def serve(
-    run: Optional[str] = typer.Option(None, help="Run da matriz a servir. Padrão: outputs/adapter (o do TCC)."),
+    run: Optional[str] = typer.Option(None, help="Run da matriz a servir (ex.: qwen05b__br__url). Padrão legado: outputs/adapter."),
     no_adapter: bool = typer.Option(False, help="Servir com o modelo base (sem LoRA)."),
     threshold: Optional[float] = typer.Option(None, help="Limiar P(phishing). Padrão: 0,5 ou o da validação do run."),
     host: str = typer.Option("127.0.0.1"),

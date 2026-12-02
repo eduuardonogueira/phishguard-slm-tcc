@@ -4,10 +4,9 @@ O dataset traz as features pre-computadas, mas na inferencia ao vivo (extensao/
 servidor) so chega a URL. Este modulo reconstroi as features a partir da URL e de
 consultas de rede (WHOIS, TLS, PageRank).
 
-Guiado por ``FEATURE_COLUMNS`` (config): so calcula as features configuradas para
-o treino. Assim, remover uma feature de ``FEATURE_COLUMNS`` a remove tanto do
-treino quanto do que a extensao envia ao modelo -- e evita a consulta de rede
-cara correspondente (WHOIS/TLS/API).
+Guiado por ``columns`` (padrao ``FEATURE_COLUMNS`` em config): so calcula as
+features exigidas pelo run servido. Quando ``columns`` esta vazio (ex.: modo
+``url``), nenhuma consulta de rede (WHOIS/TLS/Open PageRank) e realizada.
 
 Grupos:
   - features de URL (sem rede): derivam da string da URL.
